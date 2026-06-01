@@ -1,0 +1,33 @@
+name: CrazyQuests
+version: "1.0-SNAPSHOT"
+main: me.crazyquests.CrazyQuestsPlugin
+bootstrapper: me.crazyquests.loader.CrazyQuestsBootstrap
+loader: me.crazyquests.loader.CrazyQuestLoader
+api-version: "1.21.11"
+description: "Configurable survival quest system with CE voucher rewards"
+github: https://github.com/sun-mc-dev/CrazyQuests
+authors:
+  - sun-dev
+
+dependencies:
+  server:
+    OumLib:
+      load: BEFORE
+      required: true
+    CrazyEnchantments:
+      load: BEFORE
+      required: false
+
+permissions:
+  crazyquests.use:
+    description: "Open /quest menu and abandon quests"
+    default: true
+  crazyquests.admin:
+    description: "Access /questadmin commands"
+    default: op
+  crazyquests.admin.bypass:
+    description: "Bypass /questadmin cooldown"
+    default: op
+  crazyquests.quest.bypass.cooldown:
+    description: "Bypass quest cooldowns"
+    default: false
