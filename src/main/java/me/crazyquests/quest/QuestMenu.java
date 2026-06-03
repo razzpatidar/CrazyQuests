@@ -4,7 +4,7 @@ import dev.oum.oumlib.inventory.ChestMenu;
 import dev.oum.oumlib.inventory.ClickAction;
 import dev.oum.oumlib.inventory.ItemBuilder;
 import dev.oum.oumlib.text.Text;
-import me.crazyquests.CrazyQuestsPlugin;
+import me.crazyquests.CrazyQuests;
 import me.crazyquests.config.MainConfig;
 import me.crazyquests.quest.player.QuestProfile;
 import org.bukkit.Material;
@@ -19,15 +19,14 @@ import java.util.stream.Collectors;
 
 public final class QuestMenu {
 
-    private final CrazyQuestsPlugin plugin;
     private final QuestManager questManager;
 
-    public QuestMenu(CrazyQuestsPlugin plugin, QuestManager questManager) {
-        this.plugin = plugin;
+    public QuestMenu(QuestManager questManager) {
         this.questManager = questManager;
     }
 
     public void open(@NonNull Player player) {
+        CrazyQuests plugin = CrazyQuests.get();
         QuestProfile profile = plugin.getProfileManager().getOrLoad(player.getUniqueId());
         List<ActiveQuest> active = new ArrayList<>(profile.getActiveQuests());
         int max = plugin.getMainConfig().maxActiveQuests();
@@ -63,7 +62,7 @@ public final class QuestMenu {
                     questManager.abandonQuest(ctx.player(), aq.getQuest().id());
                     ctx.player().playSound(ctx.player().getLocation(), Sound.ENTITY_ITEM_BREAK, 0.8f, 1f);
                     String msg = plugin.getMessagesConfig().questAbandoned()
-                            .replace("{prefix}", plugin.getMessagesConfig().prefix())
+                            .replace("<prefix>", plugin.getMessagesConfig().prefix())
                             .replace("{rarity_color}", aq.getQuest().rarity().getColorTag())
                             .replace("{quest_name}", aq.getQuest().displayName());
                     Text.send(ctx.player(), msg);
@@ -84,6 +83,7 @@ public final class QuestMenu {
     }
 
     private ItemStack buildQuestItem(@NonNull ActiveQuest aq) {
+        CrazyQuests plugin = CrazyQuests.get();
         int pct = (int) aq.progressPercent();
         long progress = aq.getProgress();
         long required = aq.getQuest().objective().required();
@@ -110,6 +110,7 @@ public final class QuestMenu {
     }
 
     private ItemStack buildEmptySlot() {
+        CrazyQuests plugin = CrazyQuests.get();
         Material emptyMat;
         try {
             emptyMat = Material.valueOf(plugin.getMainConfig().emptySlotMaterial().toUpperCase());
@@ -124,6 +125,7 @@ public final class QuestMenu {
     }
 
     private ItemStack buildStatsItem(@NonNull QuestProfile profile) {
+        CrazyQuests plugin = CrazyQuests.get();
         Material statsMat;
         try {
             statsMat = Material.valueOf(plugin.getMainConfig().statsItemMaterial().toUpperCase());
@@ -150,7 +152,7 @@ public final class QuestMenu {
     }
 
     private @NonNull String buildProgressBar(int percent) {
-        MainConfig cfg = plugin.getMainConfig();
+        MainConfig cfg = CrazyQuests.get().getMainConfig();
         int size = cfg.progressSize();
         int filled = percent * size / 100;
         String block = cfg.progressChar();

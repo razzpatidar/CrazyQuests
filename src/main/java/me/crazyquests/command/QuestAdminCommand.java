@@ -1,10 +1,12 @@
 package me.crazyquests.command;
 
+import dev.oum.oumlib.command.Argument;
 import dev.oum.oumlib.command.Arguments;
 import dev.oum.oumlib.command.Commands;
 import dev.oum.oumlib.text.Text;
 import dev.oum.oumlib.util.Format;
-import me.crazyquests.CrazyQuestsPlugin;
+import me.crazyquests.CrazyQuests;
+import me.crazyquests.quest.Permissions;
 import me.crazyquests.quest.player.QuestProfile;
 import me.crazyquests.quest.QuestManager;
 import me.crazyquests.quest.QuestRegistry;
@@ -17,27 +19,19 @@ import java.util.Arrays;
 
 public final class QuestAdminCommand {
 
-    private final CrazyQuestsPlugin plugin;
     private final QuestManager questManager;
     private final QuestRegistry questRegistry;
     private final VoucherManager voucherManager;
 
-    public QuestAdminCommand(CrazyQuestsPlugin plugin, QuestManager questManager,
-                             QuestRegistry questRegistry, VoucherManager voucherManager) {
-        this.plugin = plugin;
+    public QuestAdminCommand(QuestManager questManager, QuestRegistry questRegistry, VoucherManager voucherManager) {
         this.questManager = questManager;
         this.questRegistry = questRegistry;
         this.voucherManager = voucherManager;
     }
 
     public void register() {
-        var playerArg = Arguments.word("player")
-                .suggests((_, builder) -> {
-                    plugin.getServer().getOnlinePlayers().stream()
-                            .map(Player::getName)
-                            .forEach(builder::suggest);
-                    return builder.buildFuture();
-                });
+        @SuppressWarnings("unchecked")
+        Argument<Player> playerArg = (Argument<Player>) Arguments.player("player");
 
         var questIdArg = Arguments.word("quest_id")
                 .suggests((_, builder) -> {
@@ -45,7 +39,7 @@ public final class QuestAdminCommand {
                     return builder.buildFuture();
                 });
 
-        var rarityArg = Arguments.word("rarity")
+        var rarityArg = Arguments.enumValue("rarity", VoucherRarity.class)
                 .suggests((_, builder) -> {
                     Arrays.stream(VoucherRarity.values())
                             .map(Enum::name)
@@ -54,7 +48,7 @@ public final class QuestAdminCommand {
                 });
 
         Commands.create("questadmin")
-                .permission("crazyquests.admin")
+                .permission(Permissions.QUEST_ADMIN)
                 .aliases("qa")
                 .subcommand(sub -> sub
                         .label("reload")
@@ -68,9 +62,8 @@ public final class QuestAdminCommand {
                         .argument(playerArg)
                         .argument(questIdArg)
                         .executes(ctx -> {
-                            String name = ctx.args().get(playerArg);
+                            Player target = ctx.args().get(playerArg);
                             String id = ctx.args().get(questIdArg);
-                            Player target = plugin.getServer().getPlayer(name);
                             if (target == null) {
                                 Text.Preset.error(ctx.sender(), "Player not found.");
                                 return;
@@ -88,29 +81,26 @@ public final class QuestAdminCommand {
                         .argument(playerArg)
                         .argument(rarityArg)
                         .executes(ctx -> {
-                            String name = ctx.args().get(playerArg);
-                            String r = ctx.args().get(rarityArg);
-                            Player target = plugin.getServer().getPlayer(name);
+                            Player target = ctx.args().get(playerArg);
+                            VoucherRarity rarity = ctx.args().get(rarityArg);
                             if (target == null) {
                                 Text.Preset.error(ctx.sender(), "Player not found.");
                                 return;
                             }
-                            try {
-                                VoucherRarity rarity = VoucherRarity.valueOf(r.toUpperCase());
-                                voucherManager.giveVoucher(target, rarity);
-                                Text.Preset.success(ctx.sender(), "Gave <yellow>" + rarity.name()
-                                        + "<reset> voucher to " + target.getName());
-                            } catch (IllegalArgumentException e) {
-                                Text.Preset.error(ctx.sender(), "Invalid rarity: " + r);
+                            if (rarity == null) {
+                                Text.Preset.error(ctx.sender(), "Invalid rarity.");
+                                return;
                             }
+                            voucherManager.giveVoucher(target, rarity);
+                            Text.Preset.success(ctx.sender(), "Gave <yellow>" + rarity.name()
+                                    + "<reset> voucher to " + target.getName());
                         })
                 )
                 .subcommand(sub -> sub
                         .label("reset")
                         .argument(playerArg)
                         .executes(ctx -> {
-                            String name = ctx.args().get(playerArg);
-                            Player target = plugin.getServer().getPlayer(name);
+                            Player target = ctx.args().get(playerArg);
                             if (target == null) {
                                 Text.Preset.error(ctx.sender(), "Player not found.");
                                 return;
@@ -123,13 +113,12 @@ public final class QuestAdminCommand {
                         .label("debug")
                         .argument(playerArg)
                         .executes(ctx -> {
-                            String name = ctx.args().get(playerArg);
-                            Player target = plugin.getServer().getPlayer(name);
+                            Player target = ctx.args().get(playerArg);
                             if (target == null) {
                                 Text.Preset.error(ctx.sender(), "Player not found.");
                                 return;
                             }
-                            QuestProfile profile = plugin.getProfileManager().getOrLoad(target.getUniqueId());
+                            QuestProfile profile = CrazyQuests.get().getProfileManager().getOrLoad(target.getUniqueId());
                             Text.send(ctx.sender(), "<yellow>   Quest Debug: " + target.getName() + "   ");
                             Text.send(ctx.sender(), "<gray>Active: <white>" + profile.getActiveQuests().size());
                             profile.getActiveQuests().forEach(aq ->

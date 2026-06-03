@@ -3,7 +3,7 @@ package me.crazyquests.voucher;
 import dev.oum.oumlib.inventory.ItemBuilder;
 import dev.oum.oumlib.text.Text;
 import dev.oum.oumlib.util.Pdc;
-import me.crazyquests.CrazyQuestsPlugin;
+import me.crazyquests.CrazyQuests;
 import me.crazyquests.voucher.event.VoucherOpenEvent;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
@@ -22,11 +22,9 @@ public final class VoucherManager {
 
     private static final String PLUGIN_TAG = "crazyquests";
 
-    private final CrazyQuestsPlugin plugin;
     private final RewardDispatcher rewardDispatcher;
 
-    public VoucherManager(CrazyQuestsPlugin plugin, RewardDispatcher rewardDispatcher) {
-        this.plugin = plugin;
+    public VoucherManager(RewardDispatcher rewardDispatcher) {
         this.rewardDispatcher = rewardDispatcher;
     }
 
@@ -40,11 +38,11 @@ public final class VoucherManager {
         };
         String name = rarity.getDisplayName();
 
-        String nameFormat = plugin.getVoucherConfig().voucherItemNameFormat()
+        String nameFormat = CrazyQuests.get().getVoucherConfig().voucherItemNameFormat()
                 .replace("{rarity_color}", color)
                 .replace("{rarity_name}", name);
 
-        List<String> loreFormat = plugin.getVoucherConfig().voucherItemLoreFormat().stream()
+        List<String> loreFormat = CrazyQuests.get().getVoucherConfig().voucherItemLoreFormat().stream()
                 .map(line -> line.replace("{rarity_color}", color).replace("{rarity_name}", name))
                 .toList();
 
@@ -89,16 +87,16 @@ public final class VoucherManager {
         if (rarity == null) return;
 
         VoucherOpenEvent event = new VoucherOpenEvent(player, rarity, voucher);
-        plugin.getServer().getPluginManager().callEvent(event);
+        CrazyQuests.get().getServer().getPluginManager().callEvent(event);
         if (event.isCancelled()) return;
 
         voucher.subtract(1);
 
         playAnimation(player, rarity);
 
-        if (plugin.getVoucherConfig().broadcastOpen()) {
-            String bMsg = getRarity(rarity, plugin.getMessagesConfig().voucherBroadcast()
-                    .replace("{prefix}", plugin.getMessagesConfig().prefix())
+        if (CrazyQuests.get().getVoucherConfig().broadcastOpen()) {
+            String bMsg = getRarity(rarity, CrazyQuests.get().getMessagesConfig().voucherBroadcast()
+                    .replace("{prefix}", CrazyQuests.get().getMessagesConfig().prefix())
                     .replace("{player}", player.getName()));
             Text.broadcast(bMsg);
         }
@@ -122,11 +120,11 @@ public final class VoucherManager {
 
     private void playAnimation(Player player, @NonNull VoucherRarity rarity) {
         String soundStr = switch (rarity) {
-            case COMMON -> plugin.getVoucherConfig().commonSound();
-            case UNCOMMON -> plugin.getVoucherConfig().uncommonSound();
-            case RARE -> plugin.getVoucherConfig().rareSound();
-            case EPIC -> plugin.getVoucherConfig().epicSound();
-            case LEGENDARY -> plugin.getVoucherConfig().legendarySound();
+            case COMMON -> CrazyQuests.get().getVoucherConfig().commonSound();
+            case UNCOMMON -> CrazyQuests.get().getVoucherConfig().uncommonSound();
+            case RARE -> CrazyQuests.get().getVoucherConfig().rareSound();
+            case EPIC -> CrazyQuests.get().getVoucherConfig().epicSound();
+            case LEGENDARY -> CrazyQuests.get().getVoucherConfig().legendarySound();
         };
 
         Sound sound = null;
@@ -155,8 +153,8 @@ public final class VoucherManager {
         }
 
         try {
-            Particle particleType = Particle.valueOf(plugin.getVoucherConfig().particleType().toUpperCase());
-            player.getWorld().spawnParticle(particleType, player.getLocation().add(0, 1, 0), plugin.getVoucherConfig().particleCount());
+            Particle particleType = Particle.valueOf(CrazyQuests.get().getVoucherConfig().particleType().toUpperCase());
+            player.getWorld().spawnParticle(particleType, player.getLocation().add(0, 1, 0), CrazyQuests.get().getVoucherConfig().particleCount());
         } catch (Exception ignored) {
         }
 
@@ -169,16 +167,16 @@ public final class VoucherManager {
         };
         String name = rarity.getDisplayName();
 
-        String titleText = plugin.getVoucherConfig().openTitleFormat()
+        String titleText = CrazyQuests.get().getVoucherConfig().openTitleFormat()
                 .replace("{rarity_color}", color)
                 .replace("{rarity_name}", name);
-        String subtitleText = plugin.getVoucherConfig().openSubtitleFormat()
+        String subtitleText = CrazyQuests.get().getVoucherConfig().openSubtitleFormat()
                 .replace("{rarity_color}", color)
                 .replace("{rarity_name}", name);
 
-        int fadeIn = plugin.getVoucherConfig().openFadeInTicks();
-        int stay = plugin.getVoucherConfig().openStayTicks();
-        int fadeOut = plugin.getVoucherConfig().openFadeOutTicks();
+        int fadeIn = CrazyQuests.get().getVoucherConfig().openFadeInTicks();
+        int stay = CrazyQuests.get().getVoucherConfig().openStayTicks();
+        int fadeOut = CrazyQuests.get().getVoucherConfig().openFadeOutTicks();
 
         Text.title(
                 player,

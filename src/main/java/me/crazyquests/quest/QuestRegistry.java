@@ -1,6 +1,6 @@
 package me.crazyquests.quest;
 
-import me.crazyquests.CrazyQuestsPlugin;
+import me.crazyquests.CrazyQuests;
 import me.crazyquests.voucher.VoucherRarity;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -15,19 +15,17 @@ import java.util.*;
 
 public final class QuestRegistry {
 
-    private final CrazyQuestsPlugin plugin;
     private final Map<String, Quest> quests = new HashMap<>();
     private final List<Quest> autoAssignPool = new ArrayList<>();
 
-    public QuestRegistry(CrazyQuestsPlugin plugin) {
-        this.plugin = plugin;
+    public QuestRegistry() {
     }
 
     public void loadQuests() {
         quests.clear();
         autoAssignPool.clear();
 
-        File questsDir = new File(plugin.getDataFolder(), "quests");
+        File questsDir = new File(CrazyQuests.get().getDataFolder(), "quests");
         if (!questsDir.exists()) {
             questsDir.mkdirs();
             generateDefaultQuestFiles(questsDir);
@@ -46,7 +44,7 @@ public final class QuestRegistry {
             }
         }
 
-        plugin.getLogger().info("Loaded " + quests.size() + " quests (" + autoAssignPool.size() + " auto-assignable).");
+        CrazyQuests.get().getLogger().info("Loaded " + quests.size() + " quests (" + autoAssignPool.size() + " auto-assignable).");
     }
 
     private @Nullable Quest parseQuest(String id, FileConfiguration cfg) {
@@ -65,7 +63,7 @@ public final class QuestRegistry {
             return new Quest(id, displayName, description, rarity, new QuestObjective(type, target, amount),
                     reward, cooldown, autoAssign, repeatable);
         } catch (Exception e) {
-            plugin.getLogger().warning("Skipping malformed quest '" + id + "': " + e.getMessage());
+            CrazyQuests.get().getLogger().warning("Skipping malformed quest '" + id + "': " + e.getMessage());
             return null;
         }
     }
@@ -80,7 +78,7 @@ public final class QuestRegistry {
         try {
             cfg.save(new File(dir, name));
         } catch (IOException e) {
-            plugin.getLogger().warning("Could not save default " + name + ": " + e.getMessage());
+            CrazyQuests.get().getLogger().warning("Could not save default " + name + ": " + e.getMessage());
         }
     }
 
@@ -124,7 +122,7 @@ public final class QuestRegistry {
                 "FISH", "ANY", 20, "UNCOMMON", 24, true, true);
         writeQuest(c, "craftsman", "<yellow>Craftsman", "Craft 50 items.", "COMMON",
                 "CRAFT", "ANY", 50, "COMMON", 24, true, true);
-        writeQuest(c, "breeder", "<pink>Breeder", "Breed 10 animals.", "UNCOMMON",
+        writeQuest(c, "breeder", "<light_purple>Breeder", "Breed 10 animals.", "UNCOMMON",
                 "BREED", "ANY", 10, "UNCOMMON", 36, true, true);
         writeQuest(c, "enchanter", "<dark_purple>Enchanter", "Enchant 5 items.", "RARE",
                 "ENCHANT", "ANY", 5, "RARE", 48, true, true);

@@ -39,6 +39,10 @@
                             <pattern>dev.oum.oumlib</pattern>
                             <shadedPattern>me.crazyquests.libs.oumlib</shadedPattern>
                         </relocation>
+                        <relocation>
+                            <pattern>com.zaxxer.hikari</pattern>
+                            <shadedPattern>me.crazyquests.libs.hikari</shadedPattern>
+                        </relocation>
                     </relocations>
                     <filters>
                         <filter>
@@ -79,10 +83,6 @@
             <id>crazycrew-releases</id>
             <url>https://repo.crazycrew.us/releases</url>
         </repository>
-        <repository>
-            <id>jitpack.io</id>
-            <url>https://jitpack.io</url>
-        </repository>
     </repositories>
 
     <dependencies>
@@ -99,16 +99,9 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
-            <groupId>com.github.sun-mc-dev.oumlib</groupId>
+            <groupId>dev.oum</groupId>
             <artifactId>oumlib-core</artifactId>
-            <version>1.0.0</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.zaxxer</groupId>
-            <artifactId>HikariCP</artifactId>
-            <version>7.0.2</version>
-            <scope>provided</scope>
+            <version>1.0.1</version>
         </dependency>
     </dependencies>
 </project>

@@ -1,6 +1,6 @@
 package me.crazyquests.voucher;
 
-import me.crazyquests.CrazyQuestsPlugin;
+import me.crazyquests.CrazyQuests;
 import me.crazyquests.config.VoucherConfig;
 import org.bukkit.Material;
 
@@ -25,7 +25,7 @@ public enum VoucherRarity {
 
     public String getDisplayName() {
         try {
-            CrazyQuestsPlugin plugin = CrazyQuestsPlugin.getInstance();
+            CrazyQuests plugin = CrazyQuests.get();
             if (plugin != null) {
                 VoucherConfig cfg = plugin.getVoucherConfig();
                 if (cfg != null) {
@@ -44,7 +44,7 @@ public enum VoucherRarity {
 
     public Material getMaterial() {
         try {
-            CrazyQuestsPlugin plugin = CrazyQuestsPlugin.getInstance();
+            CrazyQuests plugin = CrazyQuests.get();
             if (plugin != null) {
                 VoucherConfig cfg = plugin.getVoucherConfig();
                 if (cfg != null) {
@@ -64,7 +64,7 @@ public enum VoucherRarity {
 
     public boolean isGlow() {
         try {
-            CrazyQuestsPlugin plugin = CrazyQuestsPlugin.getInstance();
+            CrazyQuests plugin = CrazyQuests.get();
             if (plugin != null) {
                 VoucherConfig cfg = plugin.getVoucherConfig();
                 if (cfg != null) {
@@ -83,7 +83,7 @@ public enum VoucherRarity {
 
     public int getCeRarityThreshold() {
         try {
-            CrazyQuestsPlugin plugin = CrazyQuestsPlugin.getInstance();
+            CrazyQuests plugin = CrazyQuests.get();
             if (plugin != null) {
                 VoucherConfig cfg = plugin.getVoucherConfig();
                 if (cfg != null) {

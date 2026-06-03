@@ -21,7 +21,7 @@ public final class ConfigRegistry {
                         3,
                         true,
                         true,
-                        "<prefix>Your Quests <dark_gray>(<active>/<max>)",
+                        "Your Quests <dark_gray>(<active>/<max>)",
                         4,
                         List.of(
                                 "#########",
@@ -151,7 +151,7 @@ public final class ConfigRegistry {
                         "<prefix><yellow>{player} <gray>opened a {rarity_color}{rarity_name} <gray>Quest Voucher!",
                         "<green>✦ Enchantment Received: <yellow>{enchantment} {level}",
                         "<green>✦ Enchantment Applied: <yellow>{enchantment} {level}",
-                        "<green>✦ Reward: <yellow>{levels} XP Levels <gray>(CrazyEnchantments unavailable)"
+                        "<green>✦ Reward: <yellow>{levels} XP Levels <gray>(No matching enchantments found)"
                 )
         ).enableAutoReload();
     }

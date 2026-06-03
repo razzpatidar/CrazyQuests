@@ -18,9 +18,9 @@ import me.crazyquests.voucher.RewardDispatcher;
 import me.crazyquests.voucher.VoucherManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
-public final class CrazyQuestsPlugin extends JavaPlugin {
+public final class CrazyQuests extends JavaPlugin {
 
-    private static CrazyQuestsPlugin instance;
+    private static CrazyQuests instance;
 
     private ConfigRegistry configRegistry;
     private DatabaseManager databaseManager;
@@ -33,24 +33,28 @@ public final class CrazyQuestsPlugin extends JavaPlugin {
         instance = this;
         OumLib.init(this);
 
+        if (!getDataFolder().exists()) {
+            getDataFolder().mkdirs();
+        }
+
         configRegistry = new ConfigRegistry();
 
-        questRegistry = new QuestRegistry(this);
+        questRegistry = new QuestRegistry();
         questRegistry.loadQuests();
 
-        databaseManager = new DatabaseManager(this);
-        profileManager = new ProfileManager(this);
+        databaseManager = new DatabaseManager();
+        profileManager = new ProfileManager();
 
-        RewardDispatcher rewardDispatcher = new RewardDispatcher(this);
-        VoucherManager voucherManager = new VoucherManager(this, rewardDispatcher);
-        QuestManager questManager = new QuestManager(this, questRegistry, profileManager, voucherManager);
+        RewardDispatcher rewardDispatcher = new RewardDispatcher();
+        VoucherManager voucherManager = new VoucherManager(rewardDispatcher);
+        QuestManager questManager = new QuestManager(questRegistry, profileManager, voucherManager);
 
-        new PlayerSessionListener(this, questManager, profileManager);
+        new PlayerSessionListener(questManager, profileManager);
         new QuestProgressListener(questManager);
         new VoucherListener(voucherManager);
 
-        new QuestCommand(this, questManager).register();
-        new QuestAdminCommand(this, questManager, questRegistry, voucherManager).register();
+        new QuestCommand(questManager).register();
+        new QuestAdminCommand(questManager, questRegistry, voucherManager).register();
 
         getLogger().info("CrazyQuests enabled successfully.");
     }
@@ -63,7 +67,7 @@ public final class CrazyQuestsPlugin extends JavaPlugin {
         getLogger().info("CrazyQuests disabled. All profiles saved.");
     }
 
-    public static CrazyQuestsPlugin getInstance() {
+    public static CrazyQuests get() {
         return instance;
     }
 

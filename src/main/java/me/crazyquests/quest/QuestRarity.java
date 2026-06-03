@@ -1,6 +1,6 @@
 package me.crazyquests.quest;
 
-import me.crazyquests.CrazyQuestsPlugin;
+import me.crazyquests.CrazyQuests;
 import me.crazyquests.config.MainConfig;
 import org.bukkit.Material;
 
@@ -19,7 +19,7 @@ public enum QuestRarity {
 
     public String getColorTag() {
         try {
-            CrazyQuestsPlugin plugin = CrazyQuestsPlugin.getInstance();
+            CrazyQuests plugin = CrazyQuests.get();
             if (plugin != null) {
                 MainConfig cfg = plugin.getMainConfig();
                 if (cfg != null) {
@@ -38,7 +38,7 @@ public enum QuestRarity {
 
     public Material getMaterial() {
         try {
-            CrazyQuestsPlugin plugin = CrazyQuestsPlugin.getInstance();
+            CrazyQuests plugin = CrazyQuests.get();
             if (plugin != null) {
                 MainConfig cfg = plugin.getMainConfig();
                 if (cfg != null) {

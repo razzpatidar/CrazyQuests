@@ -1,7 +1,7 @@
 package me.crazyquests.quest;
 
 import dev.oum.oumlib.scheduler.Scheduler;
-import me.crazyquests.CrazyQuestsPlugin;
+import me.crazyquests.CrazyQuests;
 import me.crazyquests.quest.player.ProfileManager;
 import me.crazyquests.quest.player.QuestProfile;
 import me.crazyquests.voucher.VoucherManager;
@@ -16,14 +16,11 @@ public final class QuestManager {
     private static final MiniMessage MM = MiniMessage.miniMessage();
     private static final Random RNG = new Random();
 
-    private final CrazyQuestsPlugin plugin;
     private final QuestRegistry registry;
     private final ProfileManager profileManager;
     private final VoucherManager voucherManager;
 
-    public QuestManager(CrazyQuestsPlugin plugin, QuestRegistry registry,
-                        ProfileManager profileManager, VoucherManager voucherManager) {
-        this.plugin = plugin;
+    public QuestManager(QuestRegistry registry, ProfileManager profileManager, VoucherManager voucherManager) {
         this.registry = registry;
         this.profileManager = profileManager;
         this.voucherManager = voucherManager;
@@ -31,7 +28,7 @@ public final class QuestManager {
 
     public void assignInitialQuests(@NonNull Player player) {
         QuestProfile profile = profileManager.getOrLoad(player.getUniqueId());
-        int max = plugin.getMainConfig().maxActiveQuests();
+        int max = CrazyQuests.get().getMainConfig().maxActiveQuests();
         int slots = max - profile.getActiveQuests().size();
         for (int i = 0; i < slots; i++) {
             if (!assignRandomQuest(player, profile)) break;
@@ -40,8 +37,8 @@ public final class QuestManager {
     }
 
     public boolean assignRandomQuest(Player player, @NonNull QuestProfile profile) {
-        if (profile.getActiveQuests().size() >= plugin.getMainConfig().maxActiveQuests()) {
-            player.sendMessage(MM.deserialize(plugin.getMessagesConfig().questSlotsFull()));
+        if (profile.getActiveQuests().size() >= CrazyQuests.get().getMainConfig().maxActiveQuests()) {
+            player.sendMessage(MM.deserialize(CrazyQuests.get().getMessagesConfig().questSlotsFull()));
             return false;
         }
 
@@ -49,15 +46,16 @@ public final class QuestManager {
         pool.removeIf(q -> profile.getActiveQuests().stream()
                 .anyMatch(aq -> aq.getQuest().id().equals(q.id())));
         pool.removeIf(q -> !q.repeatable() && profile.isCompleted(q.id()));
-        pool.removeIf(q -> System.currentTimeMillis() < profile.getCooldownEnd(q.id()));
+        pool.removeIf(q -> !Permissions.BYPASS_COOLDOWN.has(player)
+                && System.currentTimeMillis() < profile.getCooldownEnd(q.id()));
 
         if (pool.isEmpty()) return false;
 
         Quest chosen = pool.get(RNG.nextInt(pool.size()));
         profile.addActiveQuest(new ActiveQuest(player.getUniqueId(), chosen));
 
-        String msg = plugin.getMessagesConfig().questAssigned()
-                .replace("{prefix}", plugin.getMessagesConfig().prefix())
+        String msg = CrazyQuests.get().getMessagesConfig().questAssigned()
+                .replace("<prefix>", CrazyQuests.get().getMessagesConfig().prefix())
                 .replace("{rarity_color}", chosen.rarity().getColorTag())
                 .replace("{quest_name}", chosen.displayName())
                 .replace("{description}", chosen.description());
@@ -91,21 +89,21 @@ public final class QuestManager {
 
         voucherManager.giveVoucher(player, q.rewardVoucher());
 
-        String msg = plugin.getMessagesConfig().questCompleted()
-                .replace("{prefix}", plugin.getMessagesConfig().prefix())
+        String msg = CrazyQuests.get().getMessagesConfig().questCompleted()
+                .replace("<prefix>", CrazyQuests.get().getMessagesConfig().prefix())
                 .replace("{rarity_color}", q.rarity().getColorTag())
                 .replace("{quest_name}", q.displayName())
                 .replace("{voucher_name}", q.rewardVoucher().getDisplayName());
         player.sendMessage(MM.deserialize(msg));
 
-        String sub = plugin.getMessagesConfig().questCompletedSubtitle()
-                .replace("{prefix}", plugin.getMessagesConfig().prefix())
+        String sub = CrazyQuests.get().getMessagesConfig().questCompletedSubtitle()
+                .replace("<prefix>", CrazyQuests.get().getMessagesConfig().prefix())
                 .replace("{rarity_color}", q.rarity().getColorTag())
                 .replace("{quest_name}", q.displayName())
                 .replace("{voucher_name}", q.rewardVoucher().getDisplayName());
         player.sendMessage(MM.deserialize(sub));
 
-        if (plugin.getMainConfig().autoAssignOnComplete()) {
+        if (CrazyQuests.get().getMainConfig().autoAssignOnComplete()) {
             Scheduler.run(() -> {
                 if (player.isOnline()) assignRandomQuest(player, profile);
             });
@@ -130,7 +128,7 @@ public final class QuestManager {
         profile.addActiveQuest(new ActiveQuest(player.getUniqueId(), q));
         Scheduler.runAsync(() -> profileManager.save(player.getUniqueId()));
         player.sendMessage(MM.deserialize(
-                plugin.getMessagesConfig().prefix() + "<yellow>Quest assigned: " + q.displayName()
+                CrazyQuests.get().getMessagesConfig().prefix() + "<yellow>Quest assigned: " + q.displayName()
         ));
     }
 

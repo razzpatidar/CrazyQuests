@@ -1,9 +1,8 @@
 name: CrazyQuests
 version: "1.0-SNAPSHOT"
-main: me.crazyquests.CrazyQuestsPlugin
-bootstrapper: me.crazyquests.loader.CrazyQuestsBootstrap
-loader: me.crazyquests.loader.CrazyQuestLoader
+main: me.crazyquests.CrazyQuests
 api-version: "1.21.11"
+folia-supported: true
 description: "Configurable survival quest system with CE voucher rewards"
 github: https://github.com/sun-mc-dev/CrazyQuests
 authors:
@@ -11,10 +10,10 @@ authors:
 
 dependencies:
   server:
-    OumLib:
-      load: BEFORE
-      required: true
     CrazyEnchantments:
+      load: BEFORE
+      required: false
+    PlaceholderAPI:
       load: BEFORE
       required: false
 
